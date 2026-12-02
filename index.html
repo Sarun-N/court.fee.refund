@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เครื่องคำนวณค่าธรรมเนียมศาลที่ต้องคืน (ตามส่วนของการชนะคดี)</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7f9;--card:#fff;--ink:#1f2d3a;--mute:#66788a;--line:#dde5ec;--acc:#1f7a8c;--acc2:#e3f2f5;--ok:#1e7e4f;--okbg:#e6f5ec;--warn:#9a5b00;--warnbg:#fff4de;--in:#fbfdfe}
+@media (prefers-color-scheme:dark){:root{--bg:#10171d;--card:#18222b;--ink:#e6edf3;--mute:#93a4b3;--line:#2a3743;--acc:#5bc0d3;--acc2:#183843;--ok:#6fd49d;--okbg:#15301f;--warn:#f0b863;--warnbg:#33280f;--in:#121b22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Sarabun','Noto Sans Thai',system-ui,sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.55rem;margin:.2em 0 .1em}
+.sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+.card h2{font-size:1.1rem;margin:0 0 12px;color:var(--acc)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.tiles,.grid{grid-template-columns:1fr!important}}
+.tile{border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;display:block;background:var(--in)}
+.tile input{display:none}
+.tile b{display:block}.tile span{color:var(--mute);font-size:.92rem}
+.tile:has(input:checked){border-color:var(--acc);background:var(--acc2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+label.f{display:block;font-weight:500;font-size:.96rem}
+label.f small{display:block;color:var(--mute);font-weight:400}
+input[type=text],select{width:100%;margin-top:4px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--in);color:var(--ink);font:inherit}
+input:focus,select:focus{outline:2px solid var(--acc);border-color:transparent}
+.hint{font-size:.88rem;color:var(--mute);margin-top:3px}
+.hint button{border:0;background:var(--acc2);color:var(--acc);border-radius:6px;padding:1px 8px;cursor:pointer;font:inherit;font-size:.86rem}
+.sec{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0}
+.hide{display:none!important}
+.calc{margin-top:4px;padding:9px 11px;border-radius:9px;background:var(--acc2);color:var(--acc);font-weight:600;min-height:44px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.res{grid-template-columns:1fr}}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--in)}
+.box h3{margin:0 0 6px;font-size:1rem}
+.line{display:flex;justify-content:space-between;gap:10px;font-size:.95rem;color:var(--mute)}
+.tot{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-weight:700;font-size:1.15rem;color:var(--ok)}
+.state{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:9px 14px;margin-top:12px;display:flex;justify-content:space-between;font-weight:600}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:.93rem}
+table.rp{width:100%;border-collapse:collapse;font-size:.95rem}
+table.rp td{border:1px solid var(--line);padding:6px 9px;vertical-align:top}
+table.rp td:first-child{width:34px;text-align:center;color:var(--mute)}
+table.rp td:last-child{text-align:right;white-space:nowrap;font-weight:500}
+table.rp tr.h td{background:var(--acc2);font-weight:700;text-align:left;color:var(--acc)}
+.sumtxt{margin-top:12px;padding:10px 14px;background:var(--okbg);border-radius:10px;color:var(--ink)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btns button{border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:9px;padding:7px 14px;cursor:pointer;font:inherit}
+.btns button:hover{background:var(--acc2)}
+.note{font-size:.88rem;color:var(--mute)}
+@media print{body{background:#fff;color:#000}.noprint{display:none!important}.card{border:0;padding:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>⚖️ เครื่องคำนวณค่าธรรมเนียมศาลที่ต้องคืน</h1>
+<p class="sub">คืนตามส่วนของการชนะคดี (พ.ร.บ.จัดตั้งศาลปกครองฯ มาตรา 72 วรรคหก)</p>
+
+<div class="card noprint">
+<h2>1) เลือกกรณีของคดี</h2>
+<div class="tiles">
+<label class="tile"><input type="radio" name="mode" value="A" checked><b>ไม่มีอุทธรณ์ต่อศาลปกครองสูงสุด</b><span>คดีถึงที่สุดที่ศาลปกครองชั้นต้น — คืนให้ผู้ฟ้องคดีตามคำพิพากษาชั้นต้น</span></label>
+<label class="tile"><input type="radio" name="mode" value="B"><b>มีอุทธรณ์ต่อศาลปกครองสูงสุด</b><span>แยกคำนวณให้ผู้ฟ้องคดีและผู้ถูกฟ้องคดี ทั้งชั้นต้นและชั้นอุทธรณ์</span></label>
+</div>
+</div>
+
+<div class="card noprint">
+<h2>2) ศาลปกครองชั้นต้น</h2>
+<div class="grid">
+<label class="f">ทุนทรัพย์ตามคำฟ้อง (บาท)<input type="text" id="claim" inputmode="decimal" placeholder="0.00"></label>
+<label class="f">ค่าธรรมเนียมศาลชั้นต้นที่ชำระไว้ (บาท)<input type="text" id="fee1" inputmode="decimal" placeholder="0.00"><div class="hint" id="h_fee1"></div></label>
+<label class="f"><span id="j1lab">จำนวนเงินตามคำพิพากษาศาลปกครองชั้นต้น (บาท)</span><small>ใส่เฉพาะส่วนที่อยู่ในฐานทุนทรัพย์ (ไม่รวมดอกเบี้ยหลังฟ้อง)</small><input type="text" id="j1" inputmode="decimal" placeholder="0.00"></label>
+</div>
+</div>
+
+<div class="card noprint onlyB hide">
+<h2>3) ศาลปกครองสูงสุด (ชั้นอุทธรณ์)</h2>
+<div class="sec">
+<label class="chk"><input type="checkbox" id="apP"> ผู้ฟ้องคดีอุทธรณ์</label>
+<div class="grid hide" id="boxP">
+<label class="f">ยอดที่ผู้ฟ้องคดีอุทธรณ์ (บาท)<small>เว้นว่าง = ทุนทรัพย์ตามคำฟ้อง (ขอให้บังคับตามคำขอท้ายคำฟ้อง)</small><input type="text" id="pX" inputmode="decimal" placeholder="ตามคำฟ้อง"></label>
+<label class="f">หัก จำนวนเงินตามคำพิพากษาศาลปกครองชั้นต้น (บาท)<small>ใส่ 0 หากชั้นต้นยกฟ้อง</small><input type="text" id="pJ" inputmode="decimal" placeholder="0.00"></label>
+<div class="f">ทุนทรัพย์ตามอุทธรณ์ (ยอดที่อุทธรณ์ − คำพิพากษาชั้นต้น)<div class="calc" id="tP">—</div></div>
+<label class="f">ค่าธรรมเนียมชั้นอุทธรณ์ที่ชำระไว้ (บาท)<input type="text" id="feeP" inputmode="decimal" placeholder="0.00"><div class="hint" id="h_feeP"></div></label>
+<label class="f">จำนวนเงินตามคำพิพากษาศาลปกครองสูงสุด (บาท)<small>ใส่ 0 หากพิพากษายกฟ้อง</small><input type="text" id="jP" inputmode="decimal" placeholder="0.00"></label>
+<div class="f">ส่วนที่ชนะในชั้นอุทธรณ์ (คำพิพากษาศาลปกครองสูงสุด − ชั้นต้น)<div class="calc" id="wP">—</div></div>
+</div>
+</div>
+<div class="sec">
+<label class="chk"><input type="checkbox" id="apD"> ผู้ถูกฟ้องคดีอุทธรณ์</label>
+<div class="grid hide" id="boxD">
+<label class="f">จำนวนเงินตามคำพิพากษาศาลปกครองชั้นต้น (บาท)<small>ยอดที่ศาลชั้นต้นพิพากษาให้ชำระแก่ผู้ฟ้องคดี</small><input type="text" id="dJ" inputmode="decimal" placeholder="0.00"></label>
+<label class="f">ยอดที่ผู้ถูกฟ้องคดีขออุทธรณ์ (บาท)<small>เว้นว่าง = อุทธรณ์ทั้งจำนวน (ขอให้ยกฟ้อง)</small><input type="text" id="dA" inputmode="decimal" placeholder="ทั้งจำนวน"></label>
+<div class="f">ทุนทรัพย์ตามอุทธรณ์ (= ยอดที่ขออุทธรณ์)<div class="calc" id="tD">—</div></div>
+<label class="f">ค่าธรรมเนียมชั้นอุทธรณ์ที่ชำระไว้ (บาท)<input type="text" id="feeD" inputmode="decimal" placeholder="0.00"><div class="hint" id="h_feeD"></div></label>
+<label class="f">จำนวนเงินตามคำพิพากษาศาลปกครองสูงสุด (บาท)<small>ใส่ 0 หากพิพากษายกฟ้อง</small><input type="text" id="jD" inputmode="decimal" placeholder="0.00"></label>
+<div class="f">ส่วนที่ชนะในชั้นอุทธรณ์ (คำพิพากษาชั้นต้น − ศาลปกครองสูงสุด)<div class="calc" id="wD">—</div></div>
+</div>
+</div>
+</div>
+
+<div class="card noprint"><h2>ข้อมูลหัวเอกสาร Word</h2><p class="note" style="margin:0 0 10px">ใช้ตอนสร้างไฟล์ Word เท่านั้น จำไว้ในเบราว์เซอร์เครื่องนี้ ไม่ส่งออกไปที่ใด เว้นว่าง = ใส่จุดไข่ปลาไว้กรอกใน Word</p><div class="grid">
+<label class="f">ชื่อสำนักงาน<input type="text" id="cfg_office" placeholder="สำนักงานศาลปกครอง..."></label>
+<label class="f">ผู้จัดทำ (ชื่อ)<input type="text" id="cfg_pName"></label>
+<label class="f">ตำแหน่งผู้จัดทำ<input type="text" id="cfg_pPos" placeholder="เจ้าหน้าที่ศาลปกครองชำนาญการ"></label>
+<label class="f">ผู้ตรวจ (ชื่อ)<input type="text" id="cfg_rName"></label>
+<label class="f">ตำแหน่งผู้ตรวจ<input type="text" id="cfg_rPos" placeholder="พนักงานคดีปกครองชำนาญการ ..."></label>
+</div></div>
+
+<div class="card" id="resCard">
+<h2>ผลการคำนวณ</h2>
+<div id="out"><p class="note">กรอกข้อมูลด้านบน ผลจะแสดงทันที</p></div>
+</div>
+
+<p class="note noprint">วิธีคิดตามแนวทางของศาลปกครองกลาง: เทียบบัญญัติไตรยางศ์ ไม่แยกส่วน 50 ล้านบาท ไม่ปัดเศษจำนวนเงินตามคำพิพากษา และคืนไม่เกินค่าธรรมเนียมที่ชำระ · เครื่องมือนี้ช่วยคำนวณเบื้องต้นเท่านั้น เจ้าหน้าที่ควรตรวจสอบกับคำพิพากษา/คำสั่งในสำนวน และการสั่งคืนเป็นอำนาจของศาล · ประมวลผลในเบราว์เซอร์ ไม่มีการส่งข้อมูลออกไปที่ใด</p>
+</div>
+
+<script>
+// ==CORE START==
+const B50=50000000n;
+// text -> satang (BigInt)
+function toS(v){const s=String(v==null?'':v).replace(/,/g,'').trim();if(!s||isNaN(Number(s)))return 0n;
+ const neg=s[0]==='-';const [i,f='']=s.replace('-','').split('.');const r=BigInt(i||'0')*100n+BigInt((f+'00').slice(0,2));return neg?-r:r;}
+// ปัดเศษทุนทรัพย์/จำนวนเงิน: <100 นับเป็น 100, เศษถึง 50 ปัดขึ้น ต่ำกว่า 50 ปัดทิ้ง -> baht (BigInt)
+function rnd(s){if(s<=0n)return 0n;const q=s/10000n,r=s%10000n;let x=r>=5000n?q+1n:q;if(x===0n)x=1n;return x*100n;}
+// ค่าธรรมเนียมตามอัตรา -> satang
+function feeAuto(Tb,reg){if(Tb<=0n)return 0n;
+ if(reg==='old'){const f=Tb*5n/2n;return f>20000000n?20000000n:f;}
+ if(Tb<=B50){const f=Tb*2n;return f>20000000n?20000000n:f;}
+ return 20000000n+((Tb-B50)/1000n)*100n;}
+// ค่าธรรมเนียมคืนตามส่วน (บัญญัติไตรยางศ์ ไม่แยกส่วน 50 ล้าน ไม่ปัดเศษเงินตามคำพิพากษา): Ws = satang, Tb = baht (BigInt), Fs = satang -> {b: baht (floor)}
+function refund(Ws,Tb,Fs){
+ if(Tb<=0n||Ws<=0n||Fs<=0n)return {b:0n,split:false,alt:0n};
+ if(Ws>Tb*100n)Ws=Tb*100n;
+ let b=(Ws*Fs)/(Tb*10000n);const fb=Fs/100n;if(b>fb)b=fb;
+ return {b,split:false,alt:b};}
+// ตัวเลขเป็นคำอ่านไทย
+const TD=['','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'],TU=['','สิบ','ร้อย','พัน','หมื่น','แสน'];
+function th6(n,hi){const s=String(n);let o='';for(let i=0;i<s.length;i++){const d=+s[i],p=s.length-1-i;if(!d)continue;
+ if(p===0&&d===1&&(s.length>1||hi))o+='เอ็ด';else if(p===1&&d===2)o+='ยี่';else if(!(p===1&&d===1))o+=TD[d];o+=TU[p];}return o;}
+function thB(n){n=Number(n);if(n===0)return 'ศูนย์';if(n>=1e6){const h=Math.floor(n/1e6),r=n%1e6;return thB(h)+'ล้าน'+(r?th6(r,true):'');}return th6(n,false);}
+function thMoney(s){const b=s/100n,st=s%100n;return thB(b)+'บาท'+(st?thB(st)+'สตางค์':'ถ้วน');}
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+function fmtS(s){const neg=s<0n;if(neg)s=-s;return (neg?'-':'')+grp((s/100n).toString())+'.'+String(s%100n).padStart(2,'0');}
+const fmtB=b=>fmtS(b*100n);
+// ==CORE END==
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let lastReport={html:'',text:''},lastModel=null;
+
+// สร้างบล็อกคำนวณ 1 ชั้น/1 ฝ่าย
+function block(o){
+ const r=refund(o.W,o.T,o.F,o.reg,o.tm),st=o.F-r.b*100n,rows=[];
+ (o.pre||[]).forEach(p=>rows.push(p));rows.push([o.tLabel,fmtS(o.tRaw)+' → '+fmtB(o.T)]);
+ rows.push(['ค่าธรรมเนียมศาล'+o.lvl+'ที่ชำระไว้',fmtS(o.F)]);
+ rows.push([o.wLabel,fmtS(o.W)]);
+ rows.push(['ค่าธรรมเนียมศาล'+o.lvl+'ตามส่วนของการชนะคดี = '+fmtS(o.W)+' × '+fmtS(o.F)+' ÷ '+fmtB(o.T),fmtB(r.b)]);
+ if(r.split)rows.push(['&nbsp;&nbsp;↳ แยกคำนวณ: 50 ล้านบาทแรก ('+fmtB(r.W1)+' × '+fmtS(r.F1)+' ÷ 50,000,000) = '+r.r1.toFixed(2)+' + ส่วนเกิน 50 ล้านบาท ('+fmtB(r.W2)+' × '+fmtS(r.F2)+' ÷ '+fmtB(r.T2)+') = '+r.r2.toFixed(2)+' (เศษไม่ถึง 1 บาทปัดทิ้ง)','']);
+ else if(r.alt!==r.b)rows.push(['&nbsp;&nbsp;↳ เปรียบเทียบ: ถ้าคิดอีกวิธี จะได้','' +fmtB(r.alt)]);
+ rows.push(['ค่าธรรมเนียมศาล'+o.lvl+'ที่ต้องนำส่งเป็นรายได้แผ่นดิน ('+fmtS(o.F)+' − '+fmtB(r.b)+')',fmtS(st)]);
+ return {rows,ref:r.b,st,title:o.title,tight:r,o};
+}
+
+function run(){
+ const mode=document.querySelector('input[name=mode]:checked').value,B=mode==='B';
+ document.querySelectorAll('.onlyB').forEach(e=>e.classList.toggle('hide',!B));
+ $('j1lab').textContent=B?'จำนวนเงินตามคำพิพากษาศาลปกครองสูงสุด (บาท)':'จำนวนเงินตามคำพิพากษาศาลปกครองชั้นต้น ซึ่งถึงที่สุด (บาท)';
+ $('boxP').classList.toggle('hide',!$('apP').checked);$('boxD').classList.toggle('hide',!$('apD').checked);
+ const reg='new',tm='tier';
+ const claim=toS($('claim').value),f1=toS($('fee1').value),j2=toS($('j1').value);
+ const T=rnd(claim),warns=[],blocks=[];
+ const hint=(id,Tb,t)=>{const a=feeAuto(Tb,reg);$('h_'+id).innerHTML=a>0n?'ตามอัตรา: <b>'+fmtS(a)+'</b> บาท <button type="button" data-t="'+t+'" data-v="'+(Number(a)/100).toFixed(2)+'">ใช้ค่านี้</button>':'';};
+ hint('fee1',T,'fee1');
+ if(T===0n){$('out').innerHTML='<p class="note">กรอกทุนทรัพย์ตามคำฟ้องและค่าธรรมเนียมที่ชำระไว้ เพื่อเริ่มคำนวณ</p>';return;}
+ if(f1<=0n)warns.push('ยังไม่ได้กรอกค่าธรรมเนียมศาลชั้นต้นที่ชำระไว้');
+ const wFirst=j2;
+ if(wFirst>claim)warns.push('จำนวนเงินตามคำพิพากษามากกว่าทุนทรัพย์ตามคำฟ้อง ระบบจำกัดไว้ไม่เกินทุนทรัพย์');
+  const first=block({title:'ศาลปกครองชั้นต้น — ผู้ฟ้องคดี',lvl:'ชั้นต้น',tLabel:'ทุนทรัพย์ตามคำฟ้อง (ปัดเศษ)',tRaw:claim,T,F:f1,
+  wLabel:'ทุนทรัพย์ที่ชนะคดีตาม'+(B?'คำพิพากษาศาลปกครองสูงสุด':'คำพิพากษาศาลปกครองชั้นต้น'),wRaw:wFirst,W:wFirst,reg,tm});
+ blocks.push(first);
+ let aP=null,aD=null;
+ if(B){
+  if(!$('apP').checked&&!$('apD').checked)warns.push('กรุณาเลือกว่าฝ่ายใดอุทธรณ์ (ผู้ฟ้องคดี / ผู้ถูกฟ้องคดี / ทั้งสองฝ่าย)');
+  if($('apP').checked){
+   const px=$('pX').value.trim()?toS($('pX').value):claim,jf=toS($('pJ').value),ts=px-jf,Tp=rnd(ts),Fp=toS($('feeP').value),win0=j2>jf?j2-jf:0n,win=(ts>0n&&win0>ts)?ts:win0;
+   $('tP').textContent=fmtS(px)+' − '+fmtS(jf)+' = '+fmtS(ts)+' → ปัดเศษ '+fmtB(Tp);$('wP').textContent=win>0n?fmtS(j2)+' − '+fmtS(jf)+' = '+fmtS(win):'ไม่ชนะในชั้นอุทธรณ์ (0.00)';
+   hint('feeP',Tp,'feeP');
+   if(ts<=0n)warns.push('ทุนทรัพย์ตามอุทธรณ์ของผู้ฟ้องคดีเป็นศูนย์ — โปรดตรวจสอบ');
+   if(Fp<=0n)warns.push('ยังไม่ได้กรอกค่าธรรมเนียมชั้นอุทธรณ์ของผู้ฟ้องคดี');
+   if(j2<jf&&!$('apD').checked)warns.push('ศาลสูงสุดพิพากษาให้น้อยกว่าชั้นต้น แต่มีเฉพาะผู้ฟ้องคดีอุทธรณ์ — โปรดตรวจสอบ');
+   aP=block({title:'ศาลปกครองสูงสุด (ชั้นอุทธรณ์) — ผู้ฟ้องคดีเป็นผู้อุทธรณ์',lvl:'ชั้นอุทธรณ์',pre:[['ยอดที่ผู้ฟ้องคดีอุทธรณ์ (ขอให้ศาลปกครองสูงสุดพิพากษาตามคำขอท้ายคำฟ้อง)',fmtS(px)],['จำนวนเงินตามคำพิพากษาศาลปกครองชั้นต้น',fmtS(jf)]],tLabel:'ทุนทรัพย์ตามคำอุทธรณ์ ('+fmtS(px)+' − '+fmtS(jf)+') (ปัดเศษ)',tRaw:ts,T:Tp,F:Fp,
+    wLabel:'ทุนทรัพย์ที่ชนะคดีในชั้นอุทธรณ์ ('+fmtS(j2)+' − '+fmtS(jf)+')',wRaw:win,W:win,reg,tm});aP.x={w:[j2,jf],t:[px,jf]};blocks.push(aP);
+  }
+  if($('apD').checked){
+   const dj=toS($('dJ').value),ts=$('dA').value.trim()?toS($('dA').value):dj,Td=rnd(ts),Fd=toS($('feeD').value),win0=dj>j2?dj-j2:0n,win=(ts>0n&&win0>ts)?ts:win0;
+   $('tD').textContent=fmtS(ts)+' → ปัดเศษ '+fmtB(Td);$('wD').textContent=win>0n?fmtS(dj)+' − '+fmtS(j2)+' = '+fmtS(win):'ไม่ชนะในชั้นอุทธรณ์ (0.00)';
+   hint('feeD',Td,'feeD');
+   if(ts<=0n)warns.push('ทุนทรัพย์ตามอุทธรณ์ของผู้ถูกฟ้องคดีเป็นศูนย์ — โปรดตรวจสอบ');
+   if(Fd<=0n)warns.push('ยังไม่ได้กรอกค่าธรรมเนียมชั้นอุทธรณ์ของผู้ถูกฟ้องคดี');
+   if(j2>dj&&!$('apP').checked)warns.push('ศาลสูงสุดพิพากษาให้มากกว่าชั้นต้น แต่มีเฉพาะผู้ถูกฟ้องคดีอุทธรณ์ — โปรดตรวจสอบ');
+   aD=block({title:'ศาลปกครองสูงสุด (ชั้นอุทธรณ์) — ผู้ถูกฟ้องคดีเป็นผู้อุทธรณ์',lvl:'ชั้นอุทธรณ์',pre:[['จำนวนเงินตามคำพิพากษาศาลปกครองชั้นต้น',fmtS(dj)],['ยอดที่ผู้ถูกฟ้องคดีขออุทธรณ์ (ขอให้ศาลปกครองสูงสุดพิพากษากลับ/ยกฟ้อง)',fmtS(ts)]],tLabel:'ทุนทรัพย์ตามคำอุทธรณ์ (ตามยอดที่ขออุทธรณ์) (ปัดเศษ)',tRaw:ts,T:Td,F:Fd,
+    wLabel:'ทุนทรัพย์ที่ชนะคดีในชั้นอุทธรณ์ ('+fmtS(dj)+' − '+fmtS(j2)+')',wRaw:win,W:win,reg,tm});aD.x={w:[dj,j2]};blocks.push(aD);
+  }
+ }
+ 
+ // สรุป
+ const refP1=first.ref,refP2=aP?aP.ref:0n,refD=aD?aD.ref:0n,stAll=blocks.reduce((a,b)=>a+b.st,0n);
+ const line=(a,b)=>'<div class="line"><span>'+a+'</span><span>'+b+'</span></div>';
+ const note=(has,v,none)=>has?line(none[0],fmtB(v)+' บาท'):line(none[1],'—');
+ lastModel={B,first,aP,aD,j2,stAll,refP1,refP2,refD};let h=warns.map(w=>'<div class="warn">⚠️ '+esc(w)+'</div>').join('');
+ h+='<div class="res"><div class="box"><h3>👤 ผู้ฟ้องคดี</h3>'+line('ศาลชั้นต้น',fmtB(refP1)+' บาท')
+  +(B?(aP?line('ชั้นอุทธรณ์ (ผู้ฟ้องคดีอุทธรณ์)',fmtB(refP2)+' บาท'):line('ชั้นอุทธรณ์','ไม่ได้อุทธรณ์')):line('ชั้นอุทธรณ์','ไม่มีอุทธรณ์'))
+  +'<div class="tot"><span>รวมที่ต้องคืน</span><span>'+fmtB(refP1+refP2)+' บาท</span></div></div>'
+  +'<div class="box"><h3>🏛️ ผู้ถูกฟ้องคดี</h3>'+line('ศาลชั้นต้น','ไม่มี (เป็นผู้ถูกฟ้องคดี)')
+  +(B?(aD?line('ชั้นอุทธรณ์ (ผู้ถูกฟ้องคดีอุทธรณ์)',fmtB(refD)+' บาท'):line('ชั้นอุทธรณ์','ไม่ได้อุทธรณ์')):line('ชั้นอุทธรณ์','ไม่มีอุทธรณ์'))
+  +'<div class="tot"><span>รวมที่ต้องคืน</span><span>'+fmtB(refD)+' บาท</span></div></div></div>'
+  +'<div class="state"><span>ส่วนที่ต้องนำส่งเป็นรายได้แผ่นดิน (รวมทุกชั้น)</span><span>'+fmtS(stAll)+' บาท</span></div>';
+ // รายงาน
+ let n=0,tb='<table class="rp">';
+ blocks.forEach(b=>{tb+='<tr class="h"><td colspan="3">'+b.title+'</td></tr>';
+  b.rows.forEach(r=>{const sub=r[0].indexOf('&nbsp;')===0;tb+='<tr><td>'+(sub?'':++n)+'</td><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';});});
+ tb+='</table>';
+ const sum=[];
+ sum.push('ดังนั้น คดีนี้จึงมีเงินค่าธรรมเนียมศาลชั้นต้นที่ต้องจ่ายคืนแก่ผู้ฟ้องคดี (ตามส่วนของการชนะคดี) จำนวน '+fmtB(refP1)+' บาท ('+thMoney(refP1*100n)+')');
+ if(aP)sum.push('ค่าธรรมเนียมศาลชั้นอุทธรณ์ที่ต้องจ่ายคืนแก่ผู้ฟ้องคดี จำนวน '+fmtB(refP2)+' บาท ('+thMoney(refP2*100n)+')');
+ if(aD)sum.push('ค่าธรรมเนียมศาลชั้นอุทธรณ์ที่ต้องจ่ายคืนแก่ผู้ถูกฟ้องคดี จำนวน '+fmtB(refD)+' บาท ('+thMoney(refD*100n)+')');
+ sum.push('และเงินค่าธรรมเนียมศาลส่วนที่ศาลมิได้สั่งคืนที่ต้องนำส่งเป็นรายได้แผ่นดิน จำนวน '+fmtS(stAll)+' บาท ('+thMoney(stAll)+')');
+ const sumTxt=sum.join(' ');
+ h+='<h2 style="margin-top:18px">รายงานการคำนวณ</h2><div id="rpt"><p style="margin:0 0 8px"><b>การคำนวณค่าธรรมเนียมศาลตามส่วนของการชนะคดีและส่งเป็นรายได้แผ่นดิน</b></p>'+tb+'<div class="sumtxt">'+sumTxt+'</div></div>'
+  +'<div class="btns noprint"><button type="button" id="bPrint">🖨️ พิมพ์ / บันทึกเป็น PDF</button><button type="button" id="bCopy">📋 คัดลอกข้อความ</button><button type="button" id="bMemo">📑 สร้างไฟล์ Word: บันทึก ธ.๑๑ + เอกสารแนบ</button><button type="button" id="bDoc">📄 เฉพาะตารางคำนวณ (Word)</button></div>';
+ $('out').innerHTML=h;
+ lastReport={html:$('rpt').innerHTML,text:$('rpt').innerText};
+}
+
+// ===== แม่แบบ Word: บันทึกเจ้าหน้าที่ (ธ.๑๑) + เอกสารแนบ =====
+const BL='................',CK=['office','pName','pPos','rName','rPos'];
+const MONTHS=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const thD=s=>String(s).replace(/\d/g,d=>'๐๑๒๓๔๕๖๗๘๙'[+d]);
+const mny=s=>fmtS(s).replace(/\.00$/,''),wd=s=>mny(s)+' บาท ('+thMoney(s)+')',amtOr=x=>x>0n?fmtS(x):BL;
+const cf=k=>$('cfg_'+k).value.trim()||BL;
+const RG=' ตามข้อ ๑๒/๑ ของระเบียบ ก.บ.ศป.ว่าด้วยเงินค่าธรรมเนียม เงินค่าปรับ และเงินกลาง พ.ศ. ๒๕๖๒ และที่แก้ไขเพิ่มเติม';
+const REC='ตามหลักฐานสำเนาใบรับเงินค่าธรรมเนียมหรือเงินค่าปรับของสำนักงานศาลปกครอง'+BL+' เล่มที่ ........ เลขที่ ........ ลงวันที่ ................ (เอกสารในสำนวนคดีลำดับที่ ........)';
+const REG='โดยที่ระเบียบ ก.บ.ศป.ว่าด้วยเงินค่าธรรมเนียม เงินค่าปรับ และเงินกลาง พ.ศ. ๒๕๖๒ และที่แก้ไขเพิ่มเติม ข้อ ๑๒/๑ กำหนดว่า เมื่อศาลมีคำพิพากษาถึงที่สุดให้คืนเงินค่าธรรมเนียมบางส่วนตามส่วนของการชนะคดีให้แก่คู่กรณี หากไม่ได้กำหนดจำนวนเงินที่ต้องคืนไว้ ให้สำนักงานศาลปกครองสูงสุด สำนักงานศาลปกครองกลาง หรือสำนักงานศาลปกครองในภูมิภาค แล้วแต่กรณี คำนวณจำนวนเงินที่ต้องคืนและจัดทำบันทึกเจ้าหน้าที่เสนอตุลาการเจ้าของสำนวน เพื่อเห็นชอบจำนวนเงินที่จะต้องคืนให้แก่คู่กรณี สำหรับจำนวนเงินที่ศาลไม่ได้สั่งคืนให้ดำเนินการตามข้อ ๒๔ และข้อ ๒๔ ของระเบียบเดียวกัน กำหนดว่า ให้สำนักบริหารการเงินและต้นทุนและสำนักงานศาลปกครองในภูมิภาคกันเงินค่าธรรมเนียมและเงินค่าปรับไว้ในบัญชีธนาคารเพื่อการถอนคืนจนกว่าคดีจะถึงที่สุด และเมื่อสิ้นปีงบประมาณให้สำนักบริหารการเงินและต้นทุนและสำนักงานศาลปกครองในภูมิภาค แล้วแต่กรณี ถอนเงินค่าธรรมเนียมและเงินค่าปรับเฉพาะคดีที่ถึงที่สุดแล้วและศาลมิได้สั่งคืน พร้อมทั้งดอกเบี้ยจากบัญชีธนาคารเพื่อนำส่งเป็นรายได้แผ่นดินภายในเดือนตุลาคมของทุกปี ดังนั้น งานรับฟ้อง กลุ่มสนับสนุนงานคดีและบังคับคดีปกครอง จึงได้ดำเนินการคำนวณเงินค่าธรรมเนียมศาลที่ต้องคืนแก่คู่กรณีตามคำพิพากษาและเงินค่าธรรมเนียมศาลส่วนที่ศาลมิได้สั่งคืน โดยคดีนี้ปรากฏข้อเท็จจริง ดังนี้';
+const fx=(T,F)=>(T<=10000000n&&feeAuto(T,'new')===F)?' ('+fmtB(T)+' X ๒%)':'';
+const frac=(a,b,c)=>'<p align="center" style="margin:0"><u>'+a+' X '+b+'</u><br>'+c+'</p>';
+const tr=(n,d,v)=>'<tr><td class="n">'+(n?n+'.':'')+'</td><td>'+d+'</td><td class="e">=</td><td class="v">'+v+'</td></tr>';
+function calcTable(m){
+ let n=0;const B=m.B,t=[],f=m.first,fo=f.o,lv=B?'สูงสุด':'ชั้นต้น';
+ const hd=x=>t.push('<tr><td></td><td colspan="3"><b>'+x+'</b></td></tr>');
+ hd('ศาลชั้นต้น<br>ผู้ฟ้องคดี');
+ t.push(tr(++n,'ทุนทรัพย์ตามคำฟ้อง ปัดเศษเป็น',fmtS(fo.tRaw)+' บาท<br>'+fmtS(fo.T)+' บาท'));
+ t.push(tr(++n,'ค่าธรรมเนียมศาลชั้นต้นที่ชำระไว้'+fx(fo.T,fo.F)+'<br>'+REC,fmtS(fo.F)+' บาท'));
+ t.push(tr(++n,'ทุนทรัพย์ที่ชนะคดีตามคำพิพากษาศาลปกครอง'+lv+'<br>คดีนี้ ศาลปกครอง'+(B?'สูงสุด':BL)+'พิพากษา'+BL+'จำนวน '+fmtS(fo.W)+' บาท พร้อมดอกเบี้ย'+BL+'ให้แก่ผู้ฟ้องคดี',fmtS(fo.W)+' บาท'));
+ t.push(tr(++n,'ค่าธรรมเนียมศาลชั้นต้นตามส่วนของการชนะคดีตามคำพิพากษาศาลปกครอง'+lv+frac(fmtS(fo.W),fmtS(fo.F),fmtS(fo.T)),fmtS(f.ref*100n)+' บาท'));
+ t.push(tr(++n,'ค่าธรรมเนียมศาลชั้นต้นที่ต้องนำส่งเป็นรายได้แผ่นดิน<br>('+mny(fo.F)+' − '+mny(f.ref*100n)+')',mny(f.st)+' บาท'));
+ const sub=a=>a?' ('+fmtS(a[0])+' − '+fmtS(a[1])+')':'';
+ const ap=(b,who,desc)=>{const o=b.o;hd('ศาลชั้นอุทธรณ์<br>'+who);
+  t.push(tr(++n,'ทุนทรัพย์ตามคำอุทธรณ์<br>'+desc+sub(b.x.t)+' ปัดเศษเป็น',fmtS(o.tRaw)+' บาท<br>'+fmtS(o.T)+' บาท'));
+  t.push(tr(++n,'ค่าธรรมเนียมศาลชั้นอุทธรณ์ที่ชำระไว้'+fx(o.T,o.F)+'<br>'+REC,fmtS(o.F)+' บาท'));
+  t.push(tr(++n,'ทุนทรัพย์ที่ชนะคดีในชั้นอุทธรณ์<br>คดีนี้ ศาลปกครองสูงสุดพิพากษา'+BL+'จำนวน '+fmtS(m.j2)+' บาท'+sub(b.x.w),fmtS(o.W)+' บาท'));
+  t.push(tr(++n,'ค่าธรรมเนียมศาลชั้นอุทธรณ์ตามส่วนของการชนะคดีตามคำพิพากษาศาลปกครองสูงสุด'+frac(fmtS(o.W),fmtS(o.F),fmtS(o.T)),fmtS(b.ref*100n)+' บาท'));
+  t.push(tr(++n,'ค่าธรรมเนียมศาลชั้นอุทธรณ์ที่ต้องนำส่งเป็นรายได้แผ่นดิน<br>('+mny(o.F)+' − '+mny(b.ref*100n)+')',mny(b.st)+' บาท'));};
+ if(m.aP)ap(m.aP,'ผู้ฟ้องคดี','คดีนี้ ผู้ฟ้องคดียื่นอุทธรณ์ขอให้ศาลปกครองสูงสุดพิพากษาตามคำขอท้ายคำฟ้อง');
+ if(m.aD)ap(m.aD,'ผู้ถูกฟ้องคดี','คดีนี้ ผู้ถูกฟ้องคดียื่นอุทธรณ์ขอให้ศาลปกครองสูงสุดพิพากษากลับคำพิพากษาของศาลปกครองชั้นต้นเป็นยกฟ้อง');
+ return '<table class="t">'+t.join('')+'</table>';}
+function dlDoc(){
+ const m=lastModel;if(!m||!m.first){alert('กรอกข้อมูลคดีให้ครบก่อน');return;}
+ const aP=m.aP,aD=m.aD,A=!(m.B&&(aP||aD)),now=new Date(),be=now.getFullYear()+543,mon=MONTHS[now.getMonth()];
+ const off=$('cfg_office').value.trim()||'สำนักงานศาลปกครอง'+BL,judge=off.replace('สำนักงานศาลปกครอง','ตุลาการศาลปกครอง');
+ const j1=aP?aP.x.w[1]:aD?aD.x.w[0]:0n,who=aP&&aD?'ผู้ฟ้องคดีและผู้ถูกฟ้องคดี':aP?'ผู้ฟ้องคดี':'ผู้ถูกฟ้องคดี';
+ const story=A?'คดีนี้ ศาลปกครอง'+BL+'พิพากษาให้ผู้ถูกฟ้องคดี'+BL+'ชำระเงินจำนวน '+amtOr(m.first.o.W)+' บาท พร้อมดอกเบี้ย'+BL+'ให้แก่ผู้ฟ้องคดี ทั้งนี้ ให้ชำระให้แล้วเสร็จภายใน 60 วัน นับแต่วันที่คดีถึงที่สุด และให้คืนค่าธรรมเนียมศาลบางส่วนตามส่วนของการชนะคดีให้แก่ผู้ฟ้องคดี คู่กรณีไม่อุทธรณ์ คดีถึงที่สุดเมื่อวันที่ '+BL
+  :'คดีนี้ ศาลปกครองชั้นต้นพิพากษาให้ผู้ถูกฟ้องคดี'+BL+'ชำระเงินจำนวน '+amtOr(j1)+' บาท พร้อมดอกเบี้ย'+BL+'ให้แก่ผู้ฟ้องคดี และให้คืนค่าธรรมเนียมศาลบางส่วนตามส่วนของการชนะคดีให้แก่ผู้ฟ้องคดี ต่อมา'+who+'อุทธรณ์คำพิพากษาดังกล่าว ศาลปกครองสูงสุดพิพากษา'+BL+'ให้ผู้ถูกฟ้องคดีชำระเงินจำนวน '+amtOr(m.j2)+' บาท พร้อมดอกเบี้ย'+BL+'ให้แก่ผู้ฟ้องคดี '+((aD&&m.refD>0n)?'และให้คืนค่าธรรมเนียมศาลในชั้นอุทธรณ์ตามส่วนของการชนะคดีให้แก่ผู้ถูกฟ้องคดี ':'')+'คดีถึงที่สุดเมื่อวันที่ '+BL;
+ const it=[],ri=[];
+ if(m.refP1>0n){it.push('ผู้ฟ้องคดีมีสิทธิได้รับเงินค่าธรรมเนียมศาลชั้นต้นคืน (ตามส่วนของการชนะคดี) จำนวน '+wd(m.refP1*100n)+RG+' ซึ่งผู้ฟ้องคดียังมิได้รับเงินค่าธรรมเนียมศาลจำนวนดังกล่าวคืน');ri.push(it.length);}
+ if(aP&&m.refP2>0n){it.push('ผู้ฟ้องคดีมีสิทธิได้รับเงินค่าธรรมเนียมศาลชั้นอุทธรณ์คืน (ตามส่วนของการชนะคดี) จำนวน '+wd(m.refP2*100n)+RG+' ซึ่งผู้ฟ้องคดียังมิได้รับเงินค่าธรรมเนียมศาลจำนวนดังกล่าวคืน');ri.push(it.length);}
+ if(aD&&m.refD>0n){it.push('ผู้ถูกฟ้องคดีมีสิทธิได้รับเงินค่าธรรมเนียมศาลชั้นอุทธรณ์คืน (ตามส่วนของการชนะคดี) จำนวน '+wd(m.refD*100n)+RG+' ซึ่งผู้ถูกฟ้องคดียังมิได้รับเงินค่าธรรมเนียมศาลจำนวนดังกล่าวคืน');ri.push(it.length);}
+ it.push('มีกรณีต้องนำเงินค่าธรรมเนียมศาลชั้นต้น'+(A?'':'และชั้นอุทธรณ์')+'ส่วนที่ศาลมิได้สั่งคืนที่ต้องนำส่งเป็นรายได้แผ่นดิน ตามข้อ ๒๔ ของระเบียบ ก.บ.ศป.ว่าด้วยเงินค่าธรรมเนียม เงินค่าปรับ และเงินกลาง พ.ศ. ๒๕๖๒ และที่แก้ไขเพิ่มเติม จำนวน '+wd(m.stAll)+' รายละเอียดการคำนวณค่าธรรมเนียมศาลและส่งเป็นรายได้แผ่นดิน ตามเอกสารแนบ');
+ const sm=['ดังนั้น คดีนี้จึงมีเงินค่าธรรมเนียมศาลชั้นต้นที่ต้อง'+(A?'กันไว้':'')+'จ่ายคืนแก่ผู้ฟ้องคดี (ตามส่วนของการชนะคดี) จำนวน '+wd(m.refP1*100n)];
+ if(aP)sm.push('ค่าธรรมเนียมศาลชั้นอุทธรณ์ที่ต้องจ่ายคืนแก่ผู้ฟ้องคดี (ตามส่วนของการชนะคดี) จำนวน '+wd(m.refP2*100n));
+ if(aD)sm.push('ค่าธรรมเนียมศาลชั้นอุทธรณ์ที่ต้องจ่ายคืนแก่ผู้ถูกฟ้องคดี (ตามส่วนของการชนะคดี) จำนวน '+wd(m.refD*100n));
+ sm.push('และเงินค่าธรรมเนียมศาลชั้นต้น'+(A?'':'และชั้นอุทธรณ์')+'ส่วนที่ศาลมิได้สั่งคืนที่ต้องนำส่งเป็นรายได้แผ่นดิน จำนวน '+wd(m.stAll)+(A?'':' ('+[m.first,aP,aD].filter(Boolean).map(b=>mny(b.st)).join(' + ')+')'));
+ const css='<style>@page{size:A4;margin:2cm 2cm 2cm 2.5cm}body{font-family:"TH Sarabun New","TH SarabunPSK",Sarabun,sans-serif;font-size:16pt}p{margin:0 0 6pt;text-align:justify}.i{text-indent:36pt}table.t{border-collapse:collapse;width:100%}table.t td{padding:2pt 4pt;vertical-align:top}td.n{width:28pt}td.e{width:16pt;text-align:center}td.v{width:125pt;text-align:right}</style>';
+ const sg=x=>'<p style="margin-left:50%;text-align:center">'+x+'</p>';
+ const body='<table width="100%"><tr><td width="55%" valign="top"><p>○ บันทึกเจ้าหน้าที่</p><table border="1" cellpadding="4" style="border-collapse:collapse"><tr><td>☐ เห็นชอบ &nbsp; ☐ ไม่เห็นชอบ<br>☐ อื่น ๆ ................................<br>ลงชื่อ ...............................<br>&nbsp;&nbsp;&nbsp;(...............................)<br>&nbsp;&nbsp;&nbsp;ตุลาการเจ้าของสำนวน<br>วันที่ ...............................</td></tr></table></td><td align="right" valign="top">(ธ.๑๑)</td></tr></table>'
+ +'<p align="right">คดีหมายเลขดำที่ ........................<br>คดีหมายเลขแดงที่ ........................</p><p align="center"><b>'+off+'</b></p><p align="center">วันที่ ........ เดือน ................ พุทธศักราช '+be+'</p>'
+ +'<p align="right">'+BL+BL+' ผู้ฟ้องคดี</p><p align="center"><b>ระหว่าง</b></p><p align="right">'+BL+BL+' ผู้ถูกฟ้องคดี</p>'
+ +'<p class="i">ข้าพเจ้า '+cf('pName')+' ตำแหน่ง '+cf('pPos')+' ขอเสนอบันทึกต่อ'+judge+' ดังนี้</p><p class="i">'+story+'</p><p class="i">'+REG+'</p>'
+ +it.map((x,i)=>'<p class="i">'+thD(i+1)+'. '+x+'</p>').join('')
+ +'<p class="i">ดังนั้น หากศาลพิจารณาแล้วเห็นชอบ ตามข้อ '+(ri.length?ri.map(thD).join(' และ '):BL)+' งานรับฟ้อง กลุ่มสนับสนุนงานคดีและบังคับคดีปกครอง ขออนุญาตคัดถ่ายสำเนาบันทึกเจ้าหน้าที่ (ธ.๑๑) ฉบับนี้ เพื่อประกอบการนำส่งรายได้แผ่นดินของกลุ่มบริหารทั่วไปตามข้อ '+thD(it.length)+' ต่อไป</p>'
+ +sg('('+cf('pName')+')<br>'+cf('pPos'))+sg('('+cf('rName')+')<br>'+cf('rPos'))+sg(mon+' '+be)
+ +'<br clear="all" style="page-break-before:always"><p align="center"><b>การคำนวณค่าธรรมเนียมศาลตามส่วนของการชนะคดีและส่งเป็นรายได้แผ่นดิน ตามข้อ ๑๒/๑ และข้อ ๒๔ ของระเบียบ ก.บ.ศป. ว่าด้วยเงินค่าธรรมเนียม เงินค่าปรับ และเงินกลาง พ.ศ. ๒๕๖๒ และที่แก้ไขเพิ่มเติม คดีหมายเลขดำที่ ............. คดีหมายเลขแดงที่ .............</b></p>'
+ +calcTable(m)+'<p class="i" style="margin-top:10pt">'+sm.join(' ')+'</p>';
+ const b=new Blob(['\ufeff<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">'+css+'</head><body>'+body+'</body></html>'],{type:'application/msword'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='บันทึก_ธ11_และเอกสารแนบ.doc';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+try{CK.forEach(k=>{const v=localStorage.getItem('cfg_'+k);if(v)$('cfg_'+k).value=v;});}catch(e){}
+document.addEventListener('input',e=>{if(e.target.id&&e.target.id.indexOf('cfg_')===0){try{localStorage.setItem(e.target.id,e.target.value);}catch(x){}}});
+document.addEventListener('click',e=>{if(e.target.id==='bMemo')dlDoc();});
+// events
+const MIRS=[['j1','jP','jD'],['pJ','dJ']];
+const mirror=e=>{MIRS.forEach(g=>{if(g.includes(e.target.id))g.forEach(i=>{if(i!==e.target.id)$(i).value=e.target.value;});});};
+document.addEventListener('input',e=>{if(e.target.matches('input,select')){mirror(e);run();}});
+document.addEventListener('change',e=>{
+ if(e.target.type==='text'&&e.target.inputmode==='decimal'&&e.target.value.trim()){const s=toS(e.target.value);e.target.value=fmtS(s);}
+ run();});
+document.addEventListener('click',e=>{
+ const t=e.target;
+ if(t.dataset&&t.dataset.t){$(t.dataset.t).value=fmtS(toS(t.dataset.v));run();}
+ if(t.id==='bPrint')window.print();
+ if(t.id==='bCopy'){navigator.clipboard.writeText(lastReport.text).then(()=>{t.textContent='✅ คัดลอกแล้ว';setTimeout(()=>t.textContent='📋 คัดลอกข้อความ',1500);});}
+ if(t.id==='bDoc'){const css='<style>body{font-family:"TH Sarabun New",Sarabun,sans-serif;font-size:16pt}table{border-collapse:collapse;width:100%}td{border:1px solid #000;padding:3px 6px;vertical-align:top}tr.h td{font-weight:bold;background:#e8eef2}</style>';
+  const b=new Blob(['\ufeff<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">'+css+'</head><body>'+lastReport.html+'</body></html>'],{type:'application/msword'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='คำนวณค่าธรรมเนียมศาลที่ต้องคืน.doc';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+});
+run();
+</script>
+</body>
+</html>
